@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pistachio Ultimate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
+    <style>
+        :root { --p-green: #93A14B; --p-bg: #F9FBF4; }
+        body { font-family: 'Manrope', sans-serif; background-color: #f0f0f0; -webkit-tap-highlight-color: transparent; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .bg-pistachio { background-color: var(--p-green); }
+        .text-pistachio { color: var(--p-green); }
+        .tab-active { color: var(--p-green); font-weight: 800; border-bottom: 4px solid var(--p-green); }
+        .page { display: none; animation: slideUp 0.3s ease-out; }
+        .page-active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .cat-btn.active { background: var(--p-green); color: white; box-shadow: 0 4px 12px rgba(147, 161, 75, 0.3); }
+    </style>
+</head>
+<body class="text-[#2D241E]">
+
+<div class="max-w-md mx-auto min-h-screen bg-[#F9FBF4] shadow-2xl relative flex flex-col overflow-hidden">
+    
+    <header class="p-6 bg-white sticky top-0 z-50 border-b border-gray-100">
+        <div class="flex justify-between items-center mb-5">
+            <div>
+                <h1 class="text-3xl font-serif text-pistachio italic leading-none">Pistachio</h1>
+                <p class="text-[8px] tracking-[4px] uppercase opacity-40 font-bold">The Art of Coffee</p>
+            </div>
+            <div class="text-right">
+                <input type="text" id="user-name" placeholder="Ваше имя" class="bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 text-[11px] focus:ring-1 focus:ring-[#93A14B] outline-none w-28 font-bold text-center shadow-inner">
+            </div>
+        </div>
+
+        <div class="relative mb-4">
+            <input type="text" id="menu-search" oninput="handleSearch()" placeholder="Поиск любимого напитка..." class="w-full bg-gray-50 rounded-2xl py-3 px-10 text-xs outline-none border border-gray-100 focus:border-[#93A14B]/30 shadow-sm">
+            <span class="absolute left-4 top-3.5 opacity-30 text-xs">🔍</span>
+        </div>
+        
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="cat-scroll">
+            <button onclick="filterCat('all', this)" class="cat-btn active whitespace-nowrap px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase border border-transparent transition-all">Всё</button>
+            <button onclick="filterCat('p-coffee', this)" class="cat-btn whitespace-nowrap bg-white border border-gray-100 px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase text-gray-400 transition-all">Фисташковое 🍃</button>
+            <button onclick="filterCat('coffee', this)" class="cat-btn whitespace-nowrap bg-white border border-gray-100 px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase text-gray-400 transition-all">Кофе</button>
+            <button onclick="filterCat('tea', this)" class="cat-btn whitespace-nowrap bg-white border border-gray-100 px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase text-gray-400 transition-all">Чаи</button>
+            <button onclick="filterCat('cocoa', this)" class="cat-btn whitespace-nowrap bg-white border border-gray-100 px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase text-gray-400 transition-all">Какао & Шоколад</button>
+            <button onclick="filterCat('food', this)" class="cat-btn whitespace-nowrap bg-white border border-gray-100 px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase text-gray-400 transition-all">Еда</button>
+        </div>
+    </header>
+
+    <main id="page-menu" class="page page-active p-6 pb-32 overflow-y-auto">
+        <div id="menu-grid" class="grid grid-cols-1 gap-4">
+            </div>
+    </main>
+
+    <section id="page-loyalty" class="page p-6 pb-32">
+        <h2 class="text-2xl font-extrabold mb-8">Мои Бонусы</h2>
+        <div class="bg-white p-8 rounded-[45px] shadow-sm border border-gray-50 mb-6 text-center">
+            <div class="w-20 h-20 bg-pistachio rounded-full mx-auto mb-4 flex items-center justify-center text-white text-3xl font-serif italic">P</div>
+            <p class="text-[10px] uppercase font-bold opacity-30 mb-2">На вашем счету</p>
+            <p class="text-5xl font-extrabold text-pistachio tracking-tighter">1,250 ₽</p>
+            <div class="mt-8 border-t pt-8">
+                <div class="bg-gray-50 p-6 rounded-3xl border-2 border-dashed border-gray-200">
+                    <span class="text-5xl">⬛⬛⬛</span> <p class="text-[9px] font-black opacity-30 mt-4 uppercase tracking-widest">Код для списания баллов</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-[#F4F7ED] p-6 rounded-[35px] flex items-center gap-4">
+            <span class="text-3xl">🎁</span>
+            <div>
+                <p class="font-bold text-sm">Подарок за регистрацию</p>
+                <p class="text-[10px] opacity-50">Фисташковый макарон в подарок!</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-cart" class="page p-6 pb-32">
+        <h2 class="text-2xl font-extrabold mb-8">Корзина</h2>
+        <div id="cart-items-container" class="space-y-4 mb-10">
+            </div>
+
+        <div class="bg-white p-6 rounded-[35px] border border-gray-100 mb-8 shadow-sm">
+            <div class="flex justify-between items-center">
+                <div class="pr-6">
+                    <p class="font-extrabold text-sm flex items-center gap-2">🚀 Сверхбыстрая выдача</p>
+                    <p class="text-[10px] opacity-40 font-bold leading-relaxed mt-1 uppercase">Заказ станет первым в очереди за +15% к сумме</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="priority-switch" onchange="renderCart()" class="sr-only peer">
+                    <div class="w-12 h-6 bg-gray-200 rounded-full peer peer-checked:bg-pistachio peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+                </label>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-end mb-8 px-2">
+            <span class="text-sm font-black opacity-20 uppercase tracking-widest">К оплате</span>
+            <span id="final-sum" class="text-4xl font-extrabold text-pistachio tracking-tighter">0 ₽</span>
+        </div>
+        <button onclick="executePayment()" class="w-full bg-pistachio text-white py-6 rounded-[32px] font-extrabold text-xl shadow-2xl shadow-[#93A14B]/30 active:scale-95 transition-all">ОПЛАТИТЬ</button>
+    </section>
+
+    <div id="modal-cust" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-end">
+        <div class="bg-white w-full rounded-t-[55px] p-8 animate-in shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-8"></div>
+            <h3 id="m-name" class="text-2xl font-extrabold mb-1 tracking-tight leading-tight"></h3>
+            <p id="m-price" class="text-pistachio font-extrabold text-lg mb-8"></p>
+
+            <div class="space-y-8 pb-10">
+                <div id="m-milk-section">
+                    <p class="text-[10px] font-black uppercase opacity-30 mb-4 tracking-widest">Выбор молока</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selOpt(this)" class="opt-active border-2 border-pistachio bg-[#F4F7ED] px-4 py-3 rounded-2xl text-[11px] font-bold">Обычное</button>
+                        <button onclick="selOpt(this)" class="border-2 border-gray-100 px-4 py-3 rounded-2xl text-[11px] font-bold text-gray-400">Кокос (+70₽)</button>
+                        <button onclick="selOpt(this)" class="border-2 border-gray-100 px-4 py-3 rounded-2xl text-[11px] font-bold text-gray-400">Миндаль (+70₽)</button>
+                        <button onclick="selOpt(this)" class="border-2 border-gray-100 px-4 py-3 rounded-2xl text-[11px] font-bold text-gray-400">Овсяное (+70₽)</button>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black uppercase opacity-30 mb-4 tracking-widest">Добавки (можно всё сразу)</p>
+                    <div class="space-y-3">
+                        <label class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl">
+                            <span class="text-xs font-bold">Фисташковая крошка (+40₽)</span>
+                            <input type="checkbox" class="w-5 h-5 accent-pistachio">
+                        </label>
+                        <label class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl">
+                            <span class="text-xs font-bold">Сироп Фисташка (+50₽)</span>
+                            <input type="checkbox" class="w-5 h-5 accent-pistachio">
+                        </label>
+                        <label class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl">
+                            <span class="text-xs font-bold">Взбитые сливки (+60₽)</span>
+                            <input type="checkbox" class="w-5 h-5 accent-pistachio">
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <button onclick="confirmToCart()" class="w-full bg-pistachio text-white py-5 rounded-[28px] font-extrabold text-lg shadow-xl">Добавить в заказ</button>
+            <button onclick="document.getElementById('modal-cust').classList.add('hidden')" class="w-full mt-4 text-[10px] font-black uppercase opacity-30 tracking-widest">Отмена</button>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-gray-100 px-6 py-4 flex justify-around items-center z-50">
+        <button onclick="showPage('menu', this)" class="nav-btn tab-active flex flex-col items-center">
+            <span class="text-2xl">🍃</span><span class="text-[8px] font-black uppercase mt-1">Меню</span>
+        </button>
+        <button onclick="showPage('loyalty', this)" class="nav-btn text-gray-300 flex flex-col items-center">
+            <span class="text-2xl">💎</span><span class="text-[8px] font-black uppercase mt-1">Бонусы</span>
+        </button>
+        <button onclick="showPage('cart', this)" class="nav-btn text-gray-300 flex flex-col items-center relative">
+            <span class="text-2xl">🛒</span><span class="text-[8px] font-black uppercase mt-1">Заказ</span>
+            <span id="cart-badge" class="hidden absolute -top-1 -right-2 bg-red-500 text-white text-[8px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+        </button>
+    </nav>
+
+    <div id="final-screen" class="hidden fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center p-10 text-center">
+        <div class="text-8xl mb-8">🥣</div>
+        <h2 class="text-4xl font-serif text-pistachio italic mb-2">Готовим, <span id="f-name">Друг</span>!</h2>
+        <p class="text-sm opacity-40 mb-12">Ваше фисташковое настроение на подходе</p>
+        <div class="bg-gray-50 p-10 rounded-[60px] border-4 border-dashed border-pistachio/20 w-full shadow-inner">
+            <p class="text-[10px] uppercase font-black opacity-30 mb-3">Ваш номер в очереди</p>
+            <p class="text-8xl font-extrabold text-[#2D241E]">#042</p>
+        </div>
+        <button onclick="location.reload()" class="mt-14 text-[11px] font-black border-b-4 border-pistachio pb-1 uppercase tracking-[0.2em] text-pistachio">Новый заказ</button>
+    </div>
+</div>
+
+<script>
+    const fullMenu = [
+        // ФИСТАШКОВОЕ СПЕШЕЛТИ
+        { id: 1, cat: 'p-coffee', name: 'Латте Фисташка-Халва', price: 480, icon: '🌿' },
+        { id: 2, cat: 'p-coffee', name: 'Раф Фисташковое Мороженое', price: 520, icon: '🍦' },
+        { id: 3, cat: 'p-coffee', name: 'Матча-Латте Фисташка', price: 490, icon: '🍵' },
+        { id: 4, cat: 'p-coffee', name: 'Флэт Уайт на Фисташковом', price: 460, icon: '☕' },
+        { id: 5, cat: 'p-coffee', name: 'Фисташковый Какао с солью', price: 440, icon: '🥨' },
+        { id: 6, cat: 'p-coffee', name: 'Айс-Латте Фисташка', price: 480, icon: '🧊' },
+
+        // КОФЕ КЛАССИКА
+        { id: 7, cat: 'coffee', name: 'Капучино Стандарт', price: 320, icon: '☕' },
+        { id: 8, cat: 'coffee', name: 'Латте Гранде', price: 420, icon: '🥛' },
+        { id: 9, cat: 'coffee', name: 'Американо', price: 210, icon: '🎞️' },
+        { id: 10, cat: 'coffee', name: 'Эспрессо', price: 160, icon: '☕' },
+        { id: 11, cat: 'coffee', name: 'Раф Ваниль', price: 440, icon: '🍦' },
+        { id: 12, cat: 'coffee', name: 'Фильтр-кофе (Эфиопия)', price: 280, icon: '🗺️' },
+        { id: 13, cat: 'coffee', name: 'Бамбл-кофе (сезон)', price: 460, icon: '🍊' },
+        { id: 14, cat: 'coffee', name: 'Айс-Американо', price: 280, icon: '🧊' },
+
+        // ЧАИ
+        { id: 15, cat: 'tea', name: 'Гречишный чай', price: 360, icon: '🌾' },
+        { id: 16, cat: 'tea', name: 'Облепиха-Имбирь', price: 420, icon: '🍊' },
+        { id: 17, cat: 'tea', name: 'Ягодный пунш', price: 440, icon: '🍓' },
+        { id: 18, cat: 'tea', name: 'Эрл Грей классика', price: 290, icon: '🇬🇧' },
+        { id: 19, cat: 'tea', name: 'Сенча Премиум', price: 340, icon: '🍃' },
+        { id: 20, cat: 'tea', name: 'Авторский чай Малина-Мята', price: 440, icon: '🌿' },
+
+        // КАКАО И ПРОЧЕЕ
+        { id: 21, cat: 'cocoa', name: 'Какао с маршмэллоу', price: 380, icon: '☁️' },
+        { id: 22, cat: 'cocoa', name: 'Белый горячий шоколад', price: 420, icon: '⚪' },
+        { id: 23, cat: 'cocoa', name: 'Пряный чай Латте (Chai)', price: 450, icon: '🥨' },
+        { id: 24, cat: 'cocoa', name: 'Домашний лимонад Классик', price: 390, icon: '🍋' },
+
+        // ЕДА
+        { id: 25, cat: 'food', name: 'Каша овсяная с фисташкой', price: 390, icon: '🥣' },
+        { id: 26, cat: 'food', name: 'Рисовая каша на кокосовом', price: 420, icon: '🥥' },
+        { id: 27, cat: 'food', name: 'Сэндвич с лососем и кремом', price: 640, icon: '🥪' },
+        { id: 28, cat: 'food', name: 'Сэндвич с цыпленком Песто', price: 580, icon: '🥪' },
+        { id: 29, cat: 'food', name: 'Бенедикт на Бриоши', price: 690, icon: '🥑' },
+        { id: 30, cat: 'food', name: 'Сырники из ферм. творога', price: 460, icon: '🥞' },
+        { id: 31, cat: 'food', name: 'Круассан классика', price: 240, icon: '🥐' },
+        { id: 32, cat: 'food', name: 'Круассан с миндалем', price: 380, icon: '🥐' },
+        { id: 33, cat: 'food', name: 'Тартин с авокадо и яйцом', price: 590, icon: '🥑' }
+    ];
+
+    let currentCart = [];
+    let modalItem = null;
+
+    function renderMenu(items = fullMenu) {
+        const grid = document.getElementById('menu-grid');
+        grid.innerHTML = items.map(i => `
+            <div onclick="openCust(${i.id})" class="bg-white p-5 rounded-[35px] flex justify-between items-center border border-gray-50 shadow-sm active:scale-95 transition-all">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center text-3xl shadow-inner">${i.icon}</div>
+                    <div>
+                        <h4 class="font-extrabold text-[14px] leading-tight mb-1">${i.name}</h4>
+                        <p class="text-pistachio font-extrabold text-[13px]">${i.price} ₽</p>
+                    </div>
+                </div>
+                <div class="w-11 h-11 bg-pistachio/10 rounded-full flex items-center justify-center text-pistachio font-black text-lg">+</div>
+            </div>
+        `).join('');
+    }
+
+    function filterCat(cat, btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn whitespace-nowrap bg-white border border-gray-100 px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase text-gray-400 transition-all');
+        btn.className = 'cat-btn active whitespace-nowrap px-5 py-2 rounded-2xl text-[10px] font-extrabold uppercase border border-transparent transition-all';
+        renderMenu(cat === 'all' ? fullMenu : fullMenu.filter(m => m.cat === cat));
+    }
+
+    function handleSearch() {
+        const query = document.getElementById('menu-search').value.toLowerCase();
+        const filtered = fullMenu.filter(m => m.name.toLowerCase().includes(query));
+        renderMenu(filtered);
+    }
+
+    function openCust(id) {
+        modalItem = fullMenu.find(m => m.id === id);
+        document.getElementById('m-name').innerText = modalItem.name;
+        document.getElementById('m-price').innerText = modalItem.price + " ₽";
+        document.getElementById('m-milk-section').style.display = (modalItem.cat.includes('coffee') || modalItem.cat === 'cocoa') ? 'block' : 'none';
+        document.getElementById('modal-cust').classList.remove('hidden');
+    }
+
+    function selOpt(btn) {
+        btn.parentNode.querySelectorAll('button').forEach(b => b.className = 'border-2 border-gray-100 px-4 py-3 rounded-2xl text-[11px] font-bold text-gray-400');
+        btn.className = 'opt-active border-2 border-pistachio bg-[#F4F7ED] px-4 py-3 rounded-2xl text-[11px] font-bold text-pistachio';
+    }
+
+    function confirmToCart() {
+        currentCart.push({...modalItem});
+        document.getElementById('cart-badge').innerText = currentCart.length;
+        document.getElementById('cart-badge').classList.remove('hidden');
+        document.getElementById('modal-cust').classList.add('hidden');
+    }
+
+    function showPage(pId, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('page-active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn text-gray-300 flex flex-col items-center');
+        document.getElementById('page-' + pId).classList.add('page-active');
+        btn.className = 'nav-btn tab-active flex flex-col items-center';
+        if(pId === 'cart') renderCart();
+    }
+
+    function renderCart() {
+        const cont = document.getElementById('cart-items-container');
+        if(currentCart.length === 0) {
+            cont.innerHTML = '<div class="text-center py-20 opacity-20 font-black uppercase tracking-[0.3em]">Пусто</div>';
+            return;
+        }
+        cont.innerHTML = currentCart.map((i, idx) => `
+            <div class="bg-white p-6 rounded-[35px] flex justify-between items-center shadow-sm border border-gray-50">
+                <div class="flex items-center gap-4">
+                    <span class="text-2xl">${i.icon}</span>
+                    <div><p class="font-extrabold text-[13px]">${i.name}</p><p class="text-[9px] opacity-30 font-bold uppercase mt-1 tracking-tighter">На альтернативном • 1 шт</p></div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="font-bold text-sm tracking-tight">${i.price} ₽</span>
+                    <button onclick="currentCart.splice(${idx},1); renderCart();" class="text-red-300 text-sm">✕</button>
+                </div>
+            </div>
+        `).join('');
+        
+        let total = currentCart.reduce((s, x) => s + x.price, 0);
+        if(document.getElementById('priority-switch').checked) total = Math.round(total * 1.15);
+        document.getElementById('final-sum').innerText = total + " ₽";
+    }
+
+    function executePayment() {
+        if(currentCart.length === 0) return;
+        document.getElementById('f-name').innerText = document.getElementById('user-name').value || "Гость";
+        document.getElementById('final-screen').classList.remove('hidden');
+    }
+
+    renderMenu();
+</script>
+</body>
+</html>
